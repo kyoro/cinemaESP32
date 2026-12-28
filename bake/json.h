@@ -10,7 +10,12 @@ struct Json {
   double number = 0;
   std::string text;
   vector<Json> list;
-  vector<std::pair<std::string, Json>> fields; // in the order of the file
+  vector<std::string> names; // of an object, in the order of the file ...
+  vector<Json> values;       // ... and what they hold. Not a vector of pairs: std::pair needs the finished type
+  struct Field {
+    const std::string &first;
+    const Json &second;
+  };
   int line = 0;
   mutable bool used = false;
 
@@ -19,9 +24,14 @@ struct Json {
   const Json &operator[](int i) const { return (*this)[(size_t)i]; }
   const Json &operator[](size_t i) const { return i < list.size() ? list[i] : nothing(); }
   const Json &operator[](const char *key) const {
-    for (auto &f : fields)
-      if (f.first == key) return f.second.used = true, f.second;
+    for (size_t i = 0; i < names.size(); i++)
+      if (names[i] == key) return values[i].used = true, values[i];
     return nothing();
+  }
+  vector<Field> fields() const {
+    vector<Field> r;
+    for (size_t i = 0; i < names.size(); i++) r.push_back({names[i], values[i]});
+    return r;
   }
   float num(float otherwise) const {
     if (kind == NONE) return otherwise;
@@ -50,7 +60,7 @@ struct Json {
   V albedo(uint32_t otherwise) const { return kind == NONE ? hexc(otherwise) : lin(rgb(V())); }
   [[noreturn]] void fail(const std::string &why) const { throw std::runtime_error("line " + std::to_string(line) + ": " + why); }
   void unused(const std::string &path, const std::function<void(std::string)> &say) const {
-    for (auto &f : fields) {
+    for (auto &f : fields()) {
       const std::string p = path.empty() ? f.first : path + "." + f.first;
       if (!f.second.used && f.first[0] != '_') say("line " + std::to_string(f.second.line) + ": \"" + p + "\" is not known and does nothing");
       else f.second.unused(p, say);
@@ -121,7 +131,7 @@ private:
             std::string k = string();
             space();
             if (*p++ != ':') fail("\":\" is missing after \"" + k + "\"");
-            j.fields.emplace_back(k, value());
+            j.names.push_back(k), j.values.push_back(value());
           } else j.list.push_back(value());
           space();
           if (*p == ',') p++;

@@ -213,11 +213,11 @@ static bool build(const Json &j, const char *name, const char *dir, const std::f
   };
   // trees
   std::map<std::string, int> types;
-  for (auto &f : j["trees"].fields) f.second.used = true, types[f.first] = 0;
+  for (auto &f : j["trees"].fields()) f.second.used = true, types[f.first] = 0;
   if (types.size() > 32) j["trees"].fail("32 kinds of trees at most");
   {
     int n = 0;
-    for (auto &f : j["trees"].fields) types[f.first] = read_tree(L, f.second, n++);
+    for (auto &f : j["trees"].fields()) types[f.first] = read_tree(L, f.second, n++);
   }
   auto type = [&](const Json &t) {
     const std::string n = t.str();
@@ -226,7 +226,7 @@ static bool build(const Json &j, const char *name, const char *dir, const std::f
   };
   // models: first everything that stands still, then one copy of everything that moves, lit where the camera comes closest
   const Json &models = j["models"];
-  for (auto &f : models.fields) f.second.used = true;
+  for (auto &f : models.fields()) f.second.used = true;
   std::map<std::string, Mesh> cache;
   auto model = [&](const Json &m) -> const Mesh & {
     const std::string n = m.str();
