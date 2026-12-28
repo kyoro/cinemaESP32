@@ -1,0 +1,42 @@
+{
+  "cinema": 1,
+  "title": "LAKE", "subtitle": "a scene without code",
+  "seconds": 48,
+  "look": {"preset": "day"},
+  "terrain": {
+    "base": 1.8, "rough": 2.4, "fine": 0.4,
+    "features": [
+      {"kind": "mountains", "x": 128, "z": 128, "r": 70, "edge": 0.7, "h": 40},
+      {"kind": "lake", "x": 128, "z": 122, "rx": 52, "rz": 34, "h": 7},
+      {"kind": "island", "x": 118, "z": 128, "rx": 13, "rz": 9, "h": 3.5}
+    ]
+  },
+  "ground": {"style": "grass"},
+  "far": {"style": "hills", "height": 1500, "snow": 0.6},
+  "trees": {
+    "oak": {"kind": "broad"},
+    "willow": {"kind": "willow"},
+    "bush": {"kind": "bush"},
+    "cedar": {"kind": "cedar"}
+  },
+  "models": {
+    "hut": {"parts": [
+      {"shape": "box", "size": [5, 2.6, 4], "color": "#a87848", "faces": "nswe", "div": 2},
+      {"shape": "gable", "at": [0, 2.6, 0], "size": [6, 1.9, 5.2], "color": "#8a3a2a", "side": "#a87848", "div": 2},
+      {"shape": "box", "at": [0, 0, -2.02], "size": [1, 1.9, 0.1], "color": "#4a3020", "faces": "s"},
+      {"shape": "box", "at": [1.6, 1, -2.02], "size": [0.9, 0.8, 0.1], "color": "#ffd890", "glow": 20, "faces": "s", "mirror": "x"},
+      {"shape": "box", "at": [1.6, 2.6, 0.6], "size": [0.6, 2.4, 0.6], "color": "#807068", "faces": "nswet"}
+    ]}
+  },
+  "items": [
+    {"model": "hut", "x": 118, "z": 128, "yaw": 12},
+    {"model": "boat", "x": 138, "z": 108, "yaw": 60, "move": {"drift": [2, 0, 1], "bob": 0.05, "sway": 8}},
+    {"tree": "willow", "x": 111, "z": 125, "scale": 0.8}
+  ],
+  "plants": [
+    {"trees": ["oak", "willow", "bush"], "density": 0.4, "gap": 7, "height": [0.6, 5], "area": {"x": 118, "z": 128, "r": 200, "inner": 0.12}},
+    {"trees": ["cedar", "cedar", "bush"], "tries": 9000, "density": 0.7, "gap": 4.6, "height": [5, 60]}
+  ],
+  "camera": {"kind": "orbit", "at": [122, 124], "radius": 34, "height": 7, "seconds": 120, "tilt": 6},
+  "effects": [{"kind": "fish", "x": 128, "z": 112, "w": 50, "d": 30}]
+}

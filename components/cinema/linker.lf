@@ -1,0 +1,5 @@
+# The strip renderer runs from internal RAM: no flash wait states for code or literals.
+[mapping:cinema]
+archive: libcinema.a
+entries:
+    render (noflash_text)

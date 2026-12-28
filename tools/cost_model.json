@@ -1,0 +1,11 @@
+{
+ "_": "milliseconds = base_ms + sum(work[i] * ns[i]) / 1e6; work: terrain steps, water pixels, triangles, sprite pixels, triangle samples",
+ "base_ms": 30.6,
+ "ns": [
+  682,
+  34,
+  5828,
+  87,
+  120
+ ]
+}

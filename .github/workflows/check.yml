@@ -1,0 +1,24 @@
+name: check
+on:
+  push: {branches: [main]}
+  pull_request:
+jobs:
+  host: # bakes both examples, renders them with sanitizers and predicts their speed
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y clang fonts-noto-cjk python3-pil
+      - run: python3 tools/cinema.py -C examples/hello bake && python3 tools/cinema.py -C examples/hello check
+      - run: python3 tools/cinema.py -C examples/four_seasons bake && python3 tools/cinema.py -C examples/four_seasons check && python3 tools/cinema.py -C examples/four_seasons sheet
+      - uses: actions/upload-artifact@v4
+        with: {name: pictures, path: examples/four_seasons/build/sheet.png}
+  firmware:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.1
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          . $IDF_PATH/export.sh
+          python3 tools/cinema.py -C examples/hello build
+          python3 tools/cinema.py -C examples/four_seasons build

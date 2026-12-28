@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cinemaESP32 editor</title>
+<meta name="description" content="Design 3D landscapes for the ESP32-S3 in the browser: the picture is computed by the same code that runs on the board.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231c1f25'/><path d='M4 24l8-13 5 7 3-4 8 10z' fill='%23e8603c'/><circle cx='23' cy='9' r='3' fill='%23ffd9a0'/></svg>">
+<link rel="stylesheet" href="app.css">
+<header>
+  <strong>cinemaESP32</strong>
+  <nav id="tabs"><button data-page="scene"></button><button data-page="model"></button></nav>
+  <span class="grow"></span>
+  <button id="undo"></button><button id="redo"></button>
+  <select id="template"></select>
+  <button id="open"></button><button id="save"></button><button id="board" class="main"></button>
+  <a id="docs" href="https://github.com/kyoro/cinemaESP32" target="_blank" rel="noopener"></a>
+  <select id="lang"><option value="en">English</option><option value="ja">日本語</option></select>
+</header>
+<main id="scene">
+  <section class="view">
+    <div class="screen"><canvas id="lcd" width="320" height="240"></canvas><div id="busy"></div></div>
+    <div class="row"><button id="play"></button><input id="time" type="range" min="0" max="240" step="0.1"><output id="clock"></output></div>
+    <div id="meters"></div>
+    <ul id="problems"></ul>
+    <p class="hint" id="viewhint"></p>
+  </section>
+  <section class="mapbox">
+    <div class="row" id="addbar"></div>
+    <canvas id="map" tabindex="0"></canvas>
+    <p class="hint" id="maphint"></p>
+  </section>
+  <section class="panel"><nav id="sections"></nav><div id="fields"></div></section>
+</main>
+<main id="model" hidden>
+  <section class="panel left"><div class="row wrap" id="modelbar"></div><div class="row wrap" id="shapes"></div><ol id="parts"></ol><p class="hint" id="modelcount"></p></section>
+  <section class="stage"><canvas id="gl" tabindex="0"></canvas><canvas id="gizmo"></canvas><div class="row modes" id="modes"></div><p class="hint" id="glhint"></p></section>
+  <section class="panel"><div id="partfields"></div></section>
+</main>
+<dialog id="help"></dialog>
+<input id="file" type="file" hidden><input id="objfile" type="file" accept=".obj,.mtl" multiple hidden>
+<script src="cinema.js"></script>
+<script type="module" src="app.js"></script>

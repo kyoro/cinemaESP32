@@ -1,0 +1,157 @@
+{
+ "cinema": 1,
+ "title": "暁",
+ "subtitle": "あかつき",
+ "seconds": 48,
+ "look": {
+  "preset": "dawn"
+ },
+ "terrain": {
+  "base": 1.6,
+  "rough": 2.2,
+  "features": [
+   {
+    "kind": "mountains",
+    "x": 128,
+    "z": 140,
+    "r": 84,
+    "edge": 0.6,
+    "h": 44
+   },
+   {
+    "kind": "lake",
+    "x": 128,
+    "z": 128,
+    "rx": 88,
+    "rz": 74,
+    "h": 8
+   },
+   {
+    "kind": "island",
+    "x": 98,
+    "z": 124,
+    "r": 9,
+    "h": 3.4
+   }
+  ]
+ },
+ "ground": {
+  "style": "grass",
+  "litterAmount": 0.35
+ },
+ "far": {
+  "style": "volcano",
+  "height": 1050,
+  "volcanoAt": 8
+ },
+ "trees": {
+  "cherry": {
+   "kind": "cherry"
+  },
+  "cherry2": {
+   "kind": "cherry",
+   "seed": 23
+  },
+  "pine": {
+   "kind": "pine"
+  },
+  "bush": {
+   "kind": "bush"
+  },
+  "cedar": {
+   "kind": "cedar"
+  }
+ },
+ "items": [
+  {
+   "model": "torii",
+   "x": 141,
+   "z": 94,
+   "y": -0.2,
+   "yaw": 10,
+   "scale": 1.55
+  },
+  {
+   "model": "boat",
+   "x": 116,
+   "z": 80,
+   "yaw": 50,
+   "move": {
+    "drift": [
+     1.5,
+     0,
+     0.8
+    ],
+    "bob": 0.04,
+    "sway": 7
+   }
+  },
+  {
+   "tree": "pine",
+   "x": 97,
+   "z": 124
+  },
+  {
+   "tree": "cherry",
+   "x": 101,
+   "z": 126,
+   "scale": 0.8
+  }
+ ],
+ "plants": [
+  {
+   "trees": [
+    "cherry",
+    "cherry2"
+   ],
+   "density": 0.45,
+   "gap": 6.5,
+   "height": [
+    0.4,
+    4
+   ]
+  },
+  {
+   "trees": [
+    "cedar",
+    "bush",
+    "bush"
+   ],
+   "tries": 9000,
+   "density": 0.75,
+   "gap": 4.2,
+   "height": [
+    2.5,
+    60
+   ]
+  }
+ ],
+ "camera": {
+  "kind": "glide",
+  "at": [
+   130,
+   5,
+   52
+  ],
+  "tilt": 14,
+  "sway": {
+   "x": 12,
+   "y": 0.9,
+   "z": 3.5,
+   "yaw": 17,
+   "tilt": 5
+  }
+ },
+ "effects": [
+  {
+   "kind": "petals"
+  },
+  {
+   "kind": "fish",
+   "x": 128,
+   "z": 84,
+   "w": 45,
+   "d": 24
+  }
+ ]
+}

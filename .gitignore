@@ -1,0 +1,11 @@
+build/
+sdkconfig
+sdkconfig.old
+managed_components/
+dependencies.lock
+site/obj/
+site/cinema.js
+site/cinema.wasm
+site/cost_model.json
+.DS_Store
+__pycache__/

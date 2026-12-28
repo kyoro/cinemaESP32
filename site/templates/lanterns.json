@@ -1,0 +1,265 @@
+{
+ "cinema": 1,
+ "title": "NIGHT",
+ "subtitle": "lanterns on the river",
+ "seconds": 48,
+ "look": {
+  "preset": "moonlight"
+ },
+ "terrain": {
+  "base": 2,
+  "rough": 2.4,
+  "features": [
+   {
+    "kind": "mountains",
+    "x": 128,
+    "z": 136,
+    "r": 76,
+    "edge": 0.6,
+    "h": 44
+   },
+   {
+    "kind": "lake",
+    "x": 128,
+    "z": 116,
+    "rx": 72,
+    "rz": 60,
+    "h": 8
+   },
+   {
+    "kind": "island",
+    "x": 158,
+    "z": 124,
+    "rx": 16,
+    "rz": 11,
+    "h": 3.6
+   }
+  ]
+ },
+ "ground": {
+  "style": "grass",
+  "a": "#2d5a30",
+  "b": "#5f8440"
+ },
+ "far": {
+  "style": "hills",
+  "height": 1200
+ },
+ "trees": {
+  "willow": {
+   "kind": "willow"
+  },
+  "broad": {
+   "kind": "broad"
+  },
+  "pine": {
+   "kind": "pine"
+  },
+  "cedar": {
+   "kind": "cedar"
+  }
+ },
+ "items": [
+  {
+   "model": "arched_bridge",
+   "x": 134,
+   "z": 116,
+   "y": 0.9,
+   "yaw": 7,
+   "scale": 2
+  },
+  {
+   "model": "stone_lantern",
+   "x": 154,
+   "z": 118,
+   "scale": 1.4
+  },
+  {
+   "model": "stone_lantern",
+   "x": 161,
+   "z": 117,
+   "scale": 1.4
+  },
+  {
+   "model": "lantern_boat",
+   "x": 148,
+   "z": 92,
+   "yaw": 40,
+   "move": {
+    "drift": [
+     1.5,
+     0,
+     0.8
+    ],
+    "bob": 0.04,
+    "sway": 7,
+    "glow": 2.2,
+    "glowY": 1.7,
+    "light": "#ff8c32"
+   }
+  },
+  {
+   "model": "floating_lantern",
+   "x": 108,
+   "z": 78,
+   "move": {
+    "drift": [
+     3,
+     0,
+     2
+    ],
+    "bob": 0.03,
+    "sway": 20,
+    "glow": 1.3,
+    "glowY": 0.35,
+    "light": "#ff8c32"
+   }
+  },
+  {
+   "model": "floating_lantern",
+   "x": 121,
+   "z": 86,
+   "move": {
+    "drift": [
+     3,
+     0,
+     2
+    ],
+    "bob": 0.03,
+    "sway": 20,
+    "glow": 1.3,
+    "glowY": 0.35,
+    "light": "#ff8c32"
+   }
+  },
+  {
+   "model": "floating_lantern",
+   "x": 129,
+   "z": 76,
+   "move": {
+    "drift": [
+     3,
+     0,
+     2
+    ],
+    "bob": 0.03,
+    "sway": 20,
+    "glow": 1.3,
+    "glowY": 0.35,
+    "light": "#ff8c32"
+   }
+  },
+  {
+   "model": "floating_lantern",
+   "x": 140,
+   "z": 84,
+   "move": {
+    "drift": [
+     3,
+     0,
+     2
+    ],
+    "bob": 0.03,
+    "sway": 20,
+    "glow": 1.3,
+    "glowY": 0.35,
+    "light": "#ff8c32"
+   }
+  },
+  {
+   "model": "floating_lantern",
+   "x": 116,
+   "z": 97,
+   "move": {
+    "drift": [
+     3,
+     0,
+     2
+    ],
+    "bob": 0.03,
+    "sway": 20,
+    "glow": 1.3,
+    "glowY": 0.35,
+    "light": "#ff8c32"
+   }
+  },
+  {
+   "model": "floating_lantern",
+   "x": 133,
+   "z": 98,
+   "move": {
+    "drift": [
+     3,
+     0,
+     2
+    ],
+    "bob": 0.03,
+    "sway": 20,
+    "glow": 1.3,
+    "glowY": 0.35,
+    "light": "#ff8c32"
+   }
+  }
+ ],
+ "plants": [
+  {
+   "trees": [
+    "willow",
+    "broad",
+    "pine"
+   ],
+   "density": 0.4,
+   "gap": 7,
+   "height": [
+    0.5,
+    4
+   ]
+  },
+  {
+   "trees": [
+    "cedar",
+    "cedar",
+    "broad"
+   ],
+   "tries": 9000,
+   "density": 0.6,
+   "gap": 4.6,
+   "height": [
+    2.5,
+    60
+   ]
+  }
+ ],
+ "camera": {
+  "kind": "glide",
+  "at": [
+   128,
+   5,
+   62
+  ],
+  "tilt": 28,
+  "sway": {
+   "x": 9,
+   "y": 0.8,
+   "z": 2,
+   "yaw": 13,
+   "tilt": 5
+  }
+ },
+ "effects": [
+  {
+   "kind": "fireflies",
+   "x": 128,
+   "z": 72,
+   "w": 50,
+   "d": 24
+  },
+  {
+   "kind": "fireworks",
+   "x": 128,
+   "z": 200,
+   "w": 70,
+   "d": 20
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "cinema": 1,
+ "title": "",
+ "subtitle": "",
+ "look": {
+  "preset": "day"
+ },
+ "terrain": {
+  "base": 1.6,
+  "rough": 2.2,
+  "features": []
+ },
+ "ground": {
+  "style": "grass"
+ },
+ "trees": {},
+ "models": {},
+ "items": [],
+ "plants": [],
+ "camera": {
+  "kind": "orbit",
+  "at": [
+   128,
+   128
+  ],
+  "radius": 40,
+  "height": 10
+ },
+ "effects": []
+}
