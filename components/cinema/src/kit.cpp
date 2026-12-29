@@ -100,10 +100,11 @@ void Fireworks::enter() {
   if (!f) f = (Spark *)plat_big(sizeof(Spark) * NSPARK);
   for (int i = 0; i < NSPARK; i++) f[i].life = 0;
 }
-void Fireworks::launch(float x, float z) {
+void Fireworks::launch(float x, float z, float age) {
   Spark &s = f[next];
   next = (next + 1) % NSPARK;
   s = {x, 0, z, g_rng.r(-1, 1), g_rng.r(34, 39), 0, 1, 1.7f, 255, 200, 130, 2};
+  for (; age > 0; age -= .05f) s.life -= .05f / s.max, s.vy -= 5.f * .05f, s.x += s.vx * .05f, s.y += s.vy * .05f;
 }
 void Fireworks::burst(float x, float y, float z) {
   static const uint8_t cs[7][3] = {{255, 190, 90},  {255, 90, 90},   {120, 200, 255}, {255, 130, 220},

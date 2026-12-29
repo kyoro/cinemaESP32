@@ -315,12 +315,13 @@ def perf(a):
     b = Board(True); boot = b.lines(12, 'boot')
     if not boot: die('the board does not start the demo', ' / '.join(b.trouble)[:300] or 'cinema.py flash')
     if boot[-1].get('moved'): fail('buffers do not fit internal RAM; everything is slower', bytes=boot[-1]['moved'])
-    names = shows()
+    names = shows(); b.cmd('H1')  # stay with one show; short shots start again
     for i, name in enumerate(names):
         b.cmd(f'G{i}'); b.lines(4.3); r = [x for x in b.lines(44 if a.long else 9) if x['type'] == 'perf' and x['show'] == i]
         if not r: fail(f'{name}: no measurement'); continue
         avg = lambda k: round(sum(x[k] for x in r) / len(r), 1)
         say(type='perf', show=name, fps=avg('fps'), lowest=min(x['fps'] for x in r), worst_ms=max(x['worst_ms'] for x in r), render_ms=avg('render_ms'), geom_ms=avg('geom_ms'), tris=round(avg('tris')), splats=round(avg('splats')), mcyc={k: round(sum(x['mcyc'][k] for x in r) / len(r), 2) for k in r[0]['mcyc'] if k != '-'})
+    b.cmd('H0')
     for t in b.trouble: fail('the board reports trouble', line=t)
 
 
@@ -347,7 +348,7 @@ def soak(a):
         for x in b.lines(10):
             if x['type'] == 'boot': seen += 1
             if x['type'] == 'perf': by.setdefault(x['show'], []).append(x); low = min(low, x['heap'])
-    for s, r in sorted(by.items()): say(type='soak', show=s, seconds=len(r) * 4, fps=round(sum(x['fps'] for x in r) / len(r), 1), lowest=min(x['fps'] for x in r), worst_ms=max(x['worst_ms'] for x in r))
+    for s, r in sorted(by.items()): say(type='soak', show=s, reports=len(r), fps=round(sum(x['fps'] for x in r) / len(r), 1), lowest=min(x['fps'] for x in r), worst_ms=max(x['worst_ms'] for x in r))
     say(type='soak', minutes=a.minutes, boots=seen, heap_lowest=low)
     if seen != 1: fail('the board restarted', boots=seen)
     for t in b.trouble: fail('the board reports trouble', line=t)

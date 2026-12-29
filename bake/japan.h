@@ -55,7 +55,7 @@ inline void roof(Mesh &M, float y, float R, float r, float rise, float th, float
         });
     M.grid(8, 1, [=](float u, float v) { return P(1 - u, 0, v * th); }, [=](float, float) { return edge; });
     M.grid(
-        8, 1, [=](float u, float v) { return P(u, v * .75f, 0); }, [=](float u, float) { return under * ((int(roundf(u * 8)) & 1) ? .8f : 1.1f); });
+        8, 1, [=](float u, float v) { return P(u, v * .85f, 0); }, [=](float u, float) { return under * ((int(roundf(u * 8)) & 1) ? .8f : 1.1f); });
   }
 }
 inline void pagoda(Mesh &M, V p, float yaw) {
@@ -66,7 +66,8 @@ inline void pagoda(Mesh &M, V p, float yaw) {
   float y = .7f;
   for (int k = 0; k < 5; k++) {
     float w = 2.75f - k * .26f, h = k ? 1.75f : 2.9f, R = w + 2.15f - k * .06f;
-    M.box({0, y + h * .5f, 0}, {w, h * .5f, w}, wall, 0, 3, 2, 3, false);
+    const float up = h + (k == 4 ? 1.22f : .68f); // the wall ends under the roof, not below it: from the ground one would look through
+    M.box({0, y + up * .5f, 0}, {w, up * .5f, w}, wall, 0, 3, 2, 3, false);
     for (int s = 0; s < 4; s++) {
       const int fr = (const int[]){2, 8, 1, 4}[s];
       float a = s * PI / 2, ca = cosf(a), sa = sinf(a);

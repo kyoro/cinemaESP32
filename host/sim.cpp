@@ -1,6 +1,7 @@
 // Runs the firmware's renderer on a computer and writes PPM frames.
 //   sim <show> <start seconds> <frames> <step seconds> <output prefix> [tap x y]
-// Environment: DT = seconds per frame (default .07, what the device does), FULL=1 = no interlacing, SEED, ASSETS
+// Environment: DT = seconds per frame (default .07, what the device does), FULL=1 = no interlacing, SEED, ASSETS,
+// PLAY=1 = go on to the next show like the device; otherwise the show stays, and a short shot starts again
 #include "cinema/core.h"
 #include <chrono>
 #include <cstdio>
@@ -46,7 +47,10 @@ int main(int c, char **v) {
     return 1;
   }
   if (list) {
-    for (int i = 0; i < engine_shows().n; i++) puts(engine_shows().show[i].pack);
+    for (int i = 0; i < engine_shows().n; i++) {
+      const Show &w = engine_shows().show[i];
+      w.shot ? printf("%s.%d\n", w.pack, w.shot) : puts(w.pack);
+    }
     return 0;
   }
   const int show = atoi(v[1]), frames = atoi(v[3]);
@@ -56,6 +60,7 @@ int main(int c, char **v) {
   std::vector<uint16_t> fb(SW * SH), pv(SW * SH);
   g_rng.s = atoi(env_or("SEED", "1234"));
   engine_goto(show);
+  engine_hold(!getenv("PLAY"));
   Input in{};
   float t = 0;
   for (int k = 0; k < frames;) {

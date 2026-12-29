@@ -49,7 +49,7 @@ static bool spring(const char *name, const char *dir) {
   lanternStone(L.mesh, V(121.5f, L.height(121.5f, 55), 55), 1.1f, 40);
   lanternStone(L.mesh, V(150, L.height(150, 57), 57), 1.1f, 40);
   // planting
-  L.keepClear = lakeside;
+  L.keepClear = [](float x, float z) { return lakeside(x, z) || in_the_way(SPRING_SHOTS, x, z, 5); };
   L.place(0, 99, 60, 1.05f);
   L.place(1, 161, 60, 1.0f);
   L.place(2, 89, 63, 1.1f);
@@ -74,11 +74,7 @@ static bool spring(const char *name, const char *dir) {
     return natural_ground(s, g);
   };
   with_fuji(L, 0, 1050, 1900, 14200);
-  L.camera = [](float t) {
-    Camera c;
-    spring_camera(t, c);
-    return c;
-  };
+  L.camera = [](float t) { return all_shots(SPRING_SHOTS, t); };
   L.yawLimit = 1;
   return L.write(dir);
 }
@@ -115,7 +111,7 @@ static bool summer(const char *name, const char *dir) {
   lanternStone(L.mesh, V(160, L.height(160, 106), 106), 1.4f, 90);
   torii(L.mesh, V(172, L.height(172, 109), 109), -.5f, .95f);
   // planting
-  L.keepClear = lakeside;
+  L.keepClear = [](float x, float z) { return lakeside(x, z) || in_the_way(SUMMER_SHOTS, x, z, 5); };
   L.place(5, 98, 59, 1.15f);
   L.place(0, 163, 59, 1.15f);
   L.place(5, 94, 107, .8f);
@@ -131,11 +127,7 @@ static bool summer(const char *name, const char *dir) {
   L.ground = [](const Spot &s) { return natural_ground(s, mix(hexc(0x2d5a30), hexc(0x5f8440), s.fine) * (s.h > 3 ? .40f : .75f)); };
   with_fuji(L, 1, 1200, -4200, 17500);
   L.lampFill = V(.20f, .115f, .07f);
-  L.camera = [](float t) {
-    Camera c;
-    summer_camera(t, c);
-    return c;
-  };
+  L.camera = [](float t) { return all_shots(SUMMER_SHOTS, t); };
   L.yawLimit = 1;
   return L.write(dir);
 }
@@ -174,7 +166,7 @@ static bool autumn(const char *name, const char *dir) {
   }
   bridge(L.mesh, V(149.5f, .2f, 99), 1.2f, .8f);
   // planting
-  L.keepClear = [](float x, float z) { return fabsf(hypotf(x - 128, z - 124) - 46) < 8; };
+  L.keepClear = [](float x, float z) { return in_the_way(AUTUMN_SHOTS, x, z, 9); };
   for (int i = 0; i < 13; i++) {
     float a = i * .483f + .3f, r = 19 + 3 * sinf(i * 2.3f);
     float x = 128 + cosf(a) * r, z = 128 + sinf(a) * r;
@@ -205,11 +197,7 @@ static bool autumn(const char *name, const char *dir) {
   L.far = [](float X, float Z) { return ridges(2, 1150, X, Z); };
   L.farGround = [](const FarSpot &s) { return mix(hexc(0x7a4a2a), hexc(0xa8683a), s.fine); };
   L.farHaze = .00011f;
-  L.camera = [](float t) {
-    Camera c;
-    autumn_camera(t, c);
-    return c;
-  };
+  L.camera = [](float t) { return all_shots(AUTUMN_SHOTS, t); };
   return L.write(dir);
 }
 
@@ -241,7 +229,7 @@ static bool winter(const char *name, const char *dir) {
   }
   bridge(L.mesh, V(134, .3f, 113), 1.35f, .62f);
   // planting
-  L.keepClear = [](float x, float z) { return fabsf(hypotf(x - 128, z - 124) - 44) < 8; };
+  L.keepClear = [](float x, float z) { return in_the_way(WINTER_SHOTS, x, z, 7); };
   L.plant(900, {4, 3}, .7f, 1.1f, 8, [](float x, float z, float h) {
     float d = hypotf(x - 128, z - 128);
     return d < 50 ? .4f : 0;
@@ -269,11 +257,7 @@ static bool winter(const char *name, const char *dir) {
     return mix(mix(hexc(0x3c5238), hexc(0x566a48), s.fine), V(.93f, .95f, 1), sstep(.35f, .62f, s.up + (s.fine - .5f) * .35f) * .9f + .05f);
   };
   L.lampGlow = .012f;
-  L.camera = [](float t) {
-    Camera c;
-    winter_camera(t, c);
-    return c;
-  };
+  L.camera = [](float t) { return all_shots(WINTER_SHOTS, t); };
   return L.write(dir);
 }
 

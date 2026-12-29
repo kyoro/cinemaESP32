@@ -127,6 +127,7 @@ struct Overlay {
   int tw, th;
   float tx, ty, ta;
   float wipe;
+  const uint16_t *from; // the picture that gives way; null: the colour below
   uint8_t wr, wg, wb;
 };
 extern Overlay g_ov;

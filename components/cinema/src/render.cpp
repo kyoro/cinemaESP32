@@ -1371,6 +1371,14 @@ void render_frame(uint16_t *fb) {
   float hl = view.y - view.ground - 1.6f;
   if (hl < .3f) hl = .3f;
   float z0 = hl * FOCAL / (SH - view.hor + 4);
+  // that holds for level ground. Where it rises ahead, start before the first spot that shows above the lower edge
+  if (z0 > 120) z0 = 120;
+  const float below = (SH - view.hor) * (1 / FOCAL);
+  for (int i = -2; i <= 2; i++) {
+    const float s = i * (SW * .25f / FOCAL), dx = view.fx + view.rx * s, dz = view.fz + view.rz * s;
+    for (float z = 1; z < z0; z += 1)
+      if (view.y - ground_height(view.x + dx * z, view.z + dz * z) - .4f < below * z) z0 = z - 1;
+  }
   view.k0 = 0;
   while (view.k0 < NSTEP - 1 && s_z[view.k0 + 1] < z0) view.k0++;
   view.yr0 = 2 * view.hor;

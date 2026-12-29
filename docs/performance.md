@@ -14,6 +14,16 @@ What made the engine fast, and what did not. Read this before you optimise: most
 | autumn | 16.9 | 14.4 | 6.8 | 3.3 | 5.3 | 3.8 | 5.2 |
 | winter | 16.2 | 15.2 | 7.6 | 3.2 | 3.1 | 6.2 | 5.2 |
 
+The table is from v0.1.0, when each landscape was one scene of 48 s. The 15 shots of 4 s that the demo plays now, measured with `soak` in the real order, with the next landscape loading (fps, two to three rounds):
+
+| | shot 0 | shot 1 | shot 2 |
+|---|---:|---:|---:|
+| spring | 18.7 | 21.1 | 17.6 |
+| koi | 21.8 | 23.1 | 22.3 |
+| summer | 19.2 | 16.9 | 20.5 |
+| autumn | 14.4 | 18.4 | 18.6 |
+| winter | 16.1 | 15.6 | 15.8 |
+
 The koi pond has a renderer of its own; its cycles are counted under the same headings.
 
 There is no GPU and no divide instruction. The SPI bus needs 32 ms for a full picture and runs beside the drawing, so it never decides here: **the processor does**. About 30 ms of a frame go to sky, output and overhead whatever the scene is. The rest follows this rule, fitted to measurements in `tools/cost_model.json`:

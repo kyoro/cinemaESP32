@@ -66,6 +66,26 @@ cinema::ShowList cinema::cinema_shows() { return {SHOWS, 2}; }
 - Do not allocate in `update()` or `animate()`. Allocate in `enter()` with `plat_big()`; memory is not given back, so keep the pointer.
 - Everything used per pixel goes to PSRAM or internal RAM, not flash.
 
+## Many short shots
+
+Several shows may share one scene and one pack. `examples/four_seasons` shows 15 shots of 4 s this way, from four landscapes and a pond:
+
+```cpp
+//                              scene      pack    wipe             seconds shot cut
+static const Show SHOWS[] = {{&s_lake,    "lake",    {200, 180, 190}, 4, 0, .5f},
+                             {&s_village, "village", {20, 30, 50},    4, 0, .5f},
+                             {&s_lake,    "lake",    {200, 180, 190}, 4, 1, .5f}};
+```
+
+- `shot` tells the scene which of its shots runs, `age` how many seconds ago it began. Fly the camera by `age`, not by `t`. The title appears with shot 0 only.
+- `cut` above 0 lets the previous picture dissolve straight into the new one, in that many seconds. The new shot already moves underneath.
+- `if (cue(1.2f, dt)) gust(1);` does something once, when the shot is 1.2 s old.
+- Give each shot **one subject and one movement that leads to it**, and cut while the camera moves. What takes time must have begun before the cut: `works.launch(x, z, 1.3f)` is a rocket that has been flying for 1.3 s.
+- After its last second a shot must go on: a finger on the panel keeps it on the screen. Let the camera come to rest and sway.
+- `L.camera` must visit **every** shot, or the baker removes what only one of them sees. See `all_shots()` in `examples/four_seasons/main/cameras.h`.
+- Change the landscape with every shot if you like. A pack of 2.6 MB comes from flash within the 4 s, a part with each frame.
+- `sheet`, `shot`, `check` and `perf` stay with one shot and repeat it. Shots are called `lake`, `lake.1`, `lake.2`. `soak` plays the real order.
+
 ## Drawing everything yourself
 
 Leave `look` null and override `render()`. You get a frame buffer of 320 columns × 240 rows, **column by column**, in byte-swapped RGB565. `plat_parallel(n, fn)` runs jobs on both cores. `examples/four_seasons/main/koi.cpp` with `surface.h` is a pond with waves, refraction and caustics at 23 fps. Its data comes from a `RawPack`.

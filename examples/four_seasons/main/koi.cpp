@@ -2,6 +2,7 @@
 // lily pads and petals are drawn here, first what is under the water, then what floats on it.
 #include "koi.h"
 #include "cinema/surface.h"
+#include <initializer_list>
 using namespace cinema;
 
 constexpr int NK = 9, NPADS = 7, NPET = 46, SEG = 13;
@@ -320,6 +321,18 @@ struct Pond : Scene {
     for (int i = 0; i < NK; i++)
       s_k[i] = {g_rng.r(0, WX), g_rng.r(0, WY), g_rng.r(0, 6.28f), 24, g_rng.r(0, 6), g_rng.r(62, 92) * (i % 4 == 3 ? .7f : 1), 0, 0,
                 i % KOI_N,      g_rng.r(0, 1)};
+    const float mx = s_sx + SW * .5f, my = s_sy + SH * .5f; // the middle of the picture
+    for (int i = 0; i < NK; i++) {
+      Koi &k = s_k[i];
+      if (shot == 0) { // a ring that closes in on the food
+        const float a = i * 6.2832f / NK + g_rng.r(-.2f, .2f), r = g_rng.r(120, 165);
+        k.x = mx + r * cosf(a), k.y = my + r * .8f * sinf(a), k.a = a + 3.1416f + g_rng.r(-.5f, .5f), k.sp = 40;
+      } else if (shot == 1) { // two large ones pass close below the surface, the others keep away
+        if (i < 2)
+          k.L = 150, k.tex = i ? 1 : 0, k.depth = .1f + .1f * i, k.x = mx + (i ? 150 : -135), k.y = my + (i ? 56 : -56), k.a = i ? 3.06f : -.08f;
+        else k.L *= .8f, k.depth = .9f;
+      } else k.x = mx - 190 + (i % 3) * 75 - (i / 3) * 18, k.y = my - 85 + (i / 3) * 80 + (i % 3) * 14, k.a = .12f, k.sp = 60; // a school
+    }
     for (int i = 0; i < NPADS; i++) s_pad[i] = {g_rng.r(0, WX), g_rng.r(0, WY), g_rng.r(0, 6.28f), g_rng.r(17, 33), g_rng.r(-.05f, .05f), 0, 0, 0};
     for (int i = 0; i < NPET; i++)
       s_pet[i] = {g_rng.r(0, WX), g_rng.r(0, WY), g_rng.r(0, 6.28f), g_rng.r(3.2f, 5.0f), g_rng.r(-.4f, .4f), 0, 0, (int)(g_rng.u() & 7)};
@@ -345,6 +358,14 @@ struct Pond : Scene {
     }
     ld = in.down;
     surface_begin(s_sx, s_sy, t);
+    if (shot == 0 && age < 4) {
+      s_foodx = s_sx + SW * .5f, s_foody = s_sy + SH * .5f, s_foodt = 1;
+      for (float when : {.5f, .9f, 1.4f, 2.f, 2.7f, 3.3f})
+        if (cue(when, dt)) surface_drop(s_foodx + g_rng.r(-22, 22), s_foody + g_rng.r(-18, 18), 3.4f, -2600);
+    }
+    if (shot == 2 && age < 4)
+      for (float when : {.6f, 1.5f, 2.4f, 3.2f})
+        if (cue(when, dt)) surface_drop(s_sx + g_rng.r(60, SW - 60), s_sy + g_rng.r(50, SH - 50), 4.f, -3000);
     s_rain -= dt;
     if (s_rain < 0) {
       s_rain = g_rng.r(.35f, 1.5f);
@@ -355,6 +376,7 @@ struct Pond : Scene {
       Koi &k = s_k[i];
       float want = .5f * sinf(t * .23f + i * 2.1f) + .35f * sinf(t * .57f + i);
       float sp = 20 + 9 * sinf(t * .4f + i * 1.7f);
+      if (age < 4 && (shot == 2 || (shot == 1 && i < 2))) sp = shot == 2 ? 66 : 42, want *= .25f;
       float ax = 0, ay = 0;
       for (int j = 0; j < NK; j++)
         if (j != i) {

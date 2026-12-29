@@ -17,6 +17,8 @@ struct Camera {
 
 struct Scene {
   const Look *look = nullptr; // null: this scene draws the whole picture itself, in render()
+  int shot = 0;               // which of its shots is shown, from Show::shot. Set by the engine before enter()
+  float age = 0;              // seconds since this shot began; unlike t it starts again with every shot
   float yawLimit = 0;         // how far a drag may turn the camera, in radians; 0 = all the way round
   virtual ~Scene() {}
   virtual void enter(const uint8_t *pack) {} // the pack is loaded. Raw packs stay in flash: copy what is read per pixel to PSRAM
@@ -24,7 +26,8 @@ struct Scene {
   virtual void update(float t, float dt) {}  // once per frame, before any drawing
   virtual void animate(float t, float dt) {} // draw moving things with sprite() and mesh(). Runs on core 0 while core 1 draws trees
   virtual void tap(float dx, float dz) {}    // a tap that hit no water; (dx, dz) is the ground direction under the finger
-  virtual void render(float t, float dt, uint16_t *fb, const Input &in) {} // only without a look
+  virtual void render(float t, float dt, uint16_t *fb, const Input &in) {}        // only without a look
+  bool cue(float when, float dt) const { return age >= when && age - dt < when; } // true in one frame: when the shot is that old
 };
 
 // Show::scene = nullptr: the pack was made from a scene.json and needs no code.
@@ -32,7 +35,9 @@ struct Show {
   Scene *scene;
   const char *pack;
   uint8_t wipe[3];
-  float seconds = 48;
+  float seconds = 48; // from one change of show to the next
+  int shot = 0;       // several shows may share a scene and a pack: each is another shot of it. The title appears with shot 0
+  float cut = 0;      // above 0: the previous picture dissolves straight into this one, in so many seconds, without the colour
 }; // wipe: colour the previous show dissolves into
 // n = 0: every scene.json landscape in the assets, in order.
 struct ShowList {
@@ -45,6 +50,7 @@ ShowList cinema_shows(); // provided by the project; used by the firmware and by
 bool engine_init(const uint8_t *assets, ShowList shows);                          // false: no valid assets
 void engine_frame(float dt, uint16_t *fb, const uint16_t *prev, const Input &in); // prev: the last frame. Pixels are byte-swapped RGB565
 void engine_goto(int show);
+void engine_hold(bool on);      // stay with the current show; short shots start again. For measuring and for pictures
 ShowList engine_shows();        // what engine_init found
 void engine_interlace(bool on); // draw half the columns per frame and rebuild the others; what the device does
 

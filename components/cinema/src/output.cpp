@@ -54,6 +54,7 @@ void overlay_column(uint16_t *dst, int x) {
     const uint32_t X = (x + (g_frame >> 1)) & 255, Y = g_frame >> 2;
     auto cl = [&](int y) { return (g_com.cloud[((y + Y) & 255) << 8 | X] >> 8) * 12; };
     const int wr = o.wr * 31 >> 8, wg = o.wg * 63 >> 8, wb = o.wb * 31 >> 8;
+    const uint16_t *old = o.from ? o.from + x * SH : nullptr;
     int n0 = cl(0); // the cloud is sampled every 4 rows; everything here is in 1/16 of a blend step
     for (int y = 0; y < SH; y += 4) {
       const int n1 = cl(y + 4);
@@ -62,6 +63,10 @@ void overlay_column(uint16_t *dst, int x) {
       const int a3 = a0 + da * 3;
       if (a0 < 16 && a3 < 16) continue;
       if (a0 >= 2048 && a3 >= 2048) {
+        if (old) {
+          memcpy(dst + y, old + y, 8);
+          continue;
+        }
         for (int q = y; q < y + 4; q++) {
           const int d = N[q & 63] >> 1;
           const int c = (wr * 128 + d) >> 7 << 11 | (wg * 128 + d) >> 7 << 5 | (wb * 128 + d) >> 7;
@@ -75,7 +80,12 @@ void overlay_column(uint16_t *dst, int x) {
         if (a > 128) a = 128;
         uint16_t c = dst[q] >> 8 | dst[q] << 8;
         const int k = 128 - a, d = N[q & 63] >> 1;
-        const int r = ((c >> 11) * k + wr * a + d) >> 7, g = ((c >> 5 & 63) * k + wg * a + d) >> 7, b = ((c & 31) * k + wb * a + d) >> 7;
+        int tr = wr, tg = wg, tb = wb;
+        if (old) {
+          const uint16_t e = old[q] >> 8 | old[q] << 8;
+          tr = e >> 11, tg = e >> 5 & 63, tb = e & 31;
+        }
+        const int r = ((c >> 11) * k + tr * a + d) >> 7, g = ((c >> 5 & 63) * k + tg * a + d) >> 7, b = ((c & 31) * k + tb * a + d) >> 7;
         c = r << 11 | g << 5 | b;
         dst[q] = c >> 8 | c << 8;
       }

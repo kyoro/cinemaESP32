@@ -43,4 +43,4 @@ Only every second column is drawn per frame. The others are rebuilt from the pre
 
 ## Speaking to the board
 
-Over USB, one command per line: `G<n>` show n, `S` send the picture, `V` compare the panel's memory, `T x0 y0 x1 y1 s` a finger. Answers are `@{…}` lines; every four seconds one of type `perf`. `cinema.py` wraps all of them.
+Over USB, one command per line: `G<n>` show n, `S` send the picture, `V` compare the panel's memory, `T x0 y0 x1 y1 s` a finger, `H1` stay with the show (`H0` go on). Answers are `@{…}` lines; one of type `perf` every four seconds and at every change of show. `cinema.py` wraps all of them.

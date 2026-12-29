@@ -47,7 +47,7 @@ private:
 
 struct Fireworks {
   void enter();
-  void launch(float x, float z); // a rocket that bursts by itself
+  void launch(float x, float z, float age = 0); // a rocket that bursts by itself, 1.7 s after its start; age = how long ago that was
   void draw(float t, float dt);
 
 private:

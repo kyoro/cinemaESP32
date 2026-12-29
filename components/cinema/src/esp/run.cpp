@@ -62,7 +62,7 @@ void plat_parallel(int n, void (*fn)(int, int)) {
 
 // ---------------------------------------------------------------- console: one command per line
 //   S  send the framebuffer      V  compare the panel's memory with the framebuffer      G<n>  go to show n
-//   T x0 y0 x1 y1 seconds  scripted touch                                                 C<n>  LCD clock in MHz
+//   T x0 y0 x1 y1 seconds  scripted touch      C<n>  LCD clock in MHz      H<0|1>  stay with the show
 struct Gesture {
   bool on;
   float x0, y0, x1, y1, t, dur;
@@ -116,6 +116,7 @@ static void console(const uint16_t *fb, int shows) {
       break;
     case 'V': verify(fb); break;
     case 'G': engine_goto((unsigned)atoi(line + 1) % shows); break;
+    case 'H': engine_hold(line[1] == '1'); break;
     case 'C': lcd_clock(atoi(line + 1)); break;
     case 'T':
       if (sscanf(line + 1, "%f %f %f %f %f", &g.x0, &g.y0, &g.x1, &g.y1, &g.dur) == 5) {
@@ -137,12 +138,12 @@ static void scripted(Input &in, float dt) {
   in = {true, mixf(g.x0, g.x1, k), mixf(g.y0, g.y1, k)};
   g.t += dt;
 }
-static void report(int frames, uint32_t us, uint32_t render, uint32_t worst) { // stages: Mcycles per frame, both cores summed
+static void report(int show, int frames, uint32_t us, uint32_t render, uint32_t worst) { // stages: Mcycles per frame, both cores summed
   static const char *N[NPROF - 1] = {"terrain", "sky", "mirror", "water", "msaa", "splats", "resolve", "tris", "g_scene", "g_plants", "g_meshes"};
   const Stats &s = g_stats;
   printf("@{\"type\":\"perf\",\"show\":%d,\"fps\":%.1f,\"render_ms\":%.1f,\"worst_ms\":%.1f,\"geom_ms\":%.1f,\"strips_ms\":%.1f,\"flush_ms\":%.1f,"
          "\"splats\":%d,\"tris\":%d,\"heap\":%u,\"moved\":%u,\"mcyc\":{",
-         s.show, frames * 1e6f / us, render / 1000.f / frames, worst / 1000.f, s.us_geom / 1000.f, s.us_strips / 1000.f, g_lcd.flush_us / 1000.f,
+         show, frames * 1e6f / us, render / 1000.f / frames, worst / 1000.f, s.us_geom / 1000.f, s.us_strips / 1000.f, g_lcd.flush_us / 1000.f,
          s.splats, s.tris, (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL), (unsigned)s_short);
   for (int k = 0; k < NPROF - 1; k++) printf("%s\"%s\":%.2f", k ? "," : "", N[k], (g_prof[0][k] + g_prof[1][k]) / 1e6f / frames);
   printf("}}\n");
@@ -177,7 +178,7 @@ void run(const Board &board, ShowList shows) {
   const bool tp = touch_init(board);
   printf("@{\"type\":\"boot\",\"touch\":%d,\"internal_free\":%u,\"psram_free\":%u,\"moved\":%u}\n", tp,
          (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL), (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM), (unsigned)s_short);
-  int cur = 0, frames = 0;
+  int cur = 0, frames = 0, show = g_stats.show;
   float light = 0, dt = 1 / 30.f;
   uint32_t worst = 0, sum = 0;
   int64_t last = esp_timer_get_time(), since = last;
@@ -197,12 +198,13 @@ void run(const Board &board, ShowList shows) {
     const int64_t now = esp_timer_get_time();
     dt = mixf(dt, clampf((now - last) * 1e-6f, .01f, .1f), .15f);
     last = now;
-    frames++; // smoothed: a hiccup must not jerk the camera
-    if (now - since > 4000000) {
-      report(frames, now - since, sum, worst);
+    frames++;                                            // smoothed: a hiccup must not jerk the camera
+    if (now - since > 4000000 || g_stats.show != show) { // never mix two shows in one line
+      if (frames > 8) report(show, frames, now - since, sum, worst);
       since = now;
       frames = 0;
       worst = sum = 0;
+      show = g_stats.show;
     }
   }
 }

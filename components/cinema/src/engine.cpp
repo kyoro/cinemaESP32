@@ -24,6 +24,8 @@ static float s_T, s_showT;
 static int s_show, s_nextShow = -1;
 static Scene *s_scene;
 static float s_yaw, s_yawV, s_pitch, s_pitchV, s_idle = 99, s_wipe = 1, s_wipeDir = -1;
+static uint16_t *s_old; // the last picture of the previous shot
+static bool s_hold;
 
 ShowList engine_shows() { return s_list; }
 void engine_interlace(bool on) {
@@ -127,6 +129,8 @@ static void enter(int show) {
   s_yaw = s_yawV = s_pitch = s_pitchV = 0;
   const int p = s_pack[show];
   s_scene = s_list.show[show].scene;
+  s_scene->shot = s_list.show[show].shot;
+  s_scene->age = 0;
   const uint8_t *pack = s_assets + s_dir->pack[p].off;
   if (s_scene->look) {
     request(p);
@@ -143,14 +147,17 @@ static void enter(int show) {
   s_scene->enter(pack);
   for (int k = 1; k < s_list.n; k++) {
     const int q = s_pack[(show + k) % s_list.n];
-    if (is_land(q)) {
+    if (is_land(q) && s_slotPack[s_cur] != q) {
       request(q);
       break;
     }
   }
 }
+void engine_hold(bool on) { s_hold = on; }
 void engine_goto(int show) {
   enter(show);
+  s_nextShow = -1;
+  g_ov.from = nullptr;
   s_wipe = 0;
   s_wipeDir = 0;
 }
@@ -339,12 +346,23 @@ void engine_frame(float dt, uint16_t *fb, const uint16_t *prev, const Input &in)
   s_idle += dt;
   float sx, sy;
   const bool tap = gestures(dt, in, sx, sy);
-  if (s_list.n > 1 && s_showT > s_list.show[s_show].seconds && s_nextShow < 0 && s_idle > 8) {
-    s_nextShow = (s_show + 1) % s_list.n;
-    s_wipeDir = 1;
+  {
+    const Show &now = s_list.show[s_show];
+    const int next = s_hold ? s_show : (s_show + 1) % s_list.n;
+    const float lead = s_list.show[next].cut > 0 ? 0 : WIPE;
+    if (s_list.n > 1 && s_showT > now.seconds - lead && s_nextShow < 0 && s_idle > 8 && !(s_hold && now.cut <= 0)) s_nextShow = next, s_wipeDir = 1;
   }
+  float wipe = WIPE;
+  if (s_nextShow >= 0 && s_list.show[s_nextShow].cut > 0) { // keep the picture that is on the panel and let the next shot run beneath it
+    if (!s_old) s_old = (uint16_t *)plat_big(SW * SH * 2);
+    memcpy(s_old, prev, SW * SH * 2);
+    enter(s_nextShow);
+    s_nextShow = -1;
+    g_ov.from = s_old, s_wipe = 1, s_wipeDir = -1;
+  } else if (s_wipeDir > 0) g_ov.from = nullptr;
+  if (g_ov.from) wipe = s_list.show[s_show].cut;
   if (s_wipeDir > 0) {
-    s_wipe += dt / WIPE;
+    s_wipe += dt / wipe;
     if (s_wipe >= 1) {
       s_wipe = 1;
       enter(s_nextShow);
@@ -352,13 +370,22 @@ void engine_frame(float dt, uint16_t *fb, const uint16_t *prev, const Input &in)
       s_wipeDir = -1;
     }
   } else if (s_wipeDir < 0) {
-    s_wipe -= dt / WIPE;
+    s_wipe -= dt / wipe;
     if (s_wipe <= 0) {
       s_wipe = 0;
       s_wipeDir = 0;
     }
   }
-  load_step(48 * 1024);
+  { // a little every frame, but ready in time: short shots leave few frames for 2.6 MB
+    size_t n = 48 * 1024;
+    const float frames = (s_list.show[s_show].seconds - s_showT) * .7f / dt;
+    if (s_loading >= 0 && frames > 1) {
+      const size_t need = (size_t)((s_dir->pack[s_loading].size - s_loadPos) / frames);
+      if (need > n) n = need;
+    }
+    load_step(n);
+  }
+  s_scene->age = s_showT;
   {
     const uint8_t *c = s_list.show[s_nextShow >= 0 ? s_nextShow : s_show].wipe;
     g_ov.wipe = s_wipe;
@@ -367,8 +394,10 @@ void engine_frame(float dt, uint16_t *fb, const uint16_t *prev, const Input &in)
     g_ov.wb = c[2];
   }
   {
-    const float t = s_showT;
-    g_ov.ta = clampf((t - 1.4f) / 1.5f, 0, 1) * clampf((8.f - t) / 1.8f, 0, 1) * .92f;
+    const float t = s_showT, len = s_list.show[s_show].seconds;
+    if (s_scene->shot) g_ov.ta = 0;
+    else if (len < 10) g_ov.ta = clampf((t - .5f) / .5f, 0, 1) * clampf((len - .3f - t) / .6f, 0, 1) * .92f;
+    else g_ov.ta = clampf((t - 1.4f) / 1.5f, 0, 1) * clampf((8.f - t) / 1.8f, 0, 1) * .92f;
     g_ov.tx = 238 - t * 1.6f;
     g_ov.ty = 22 + t * .9f;
   } // drifts while it is shown: nothing may burn in
