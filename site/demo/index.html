@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cinemaESP32 demo video</title>
+<meta name="description" content="Real-time 3D landscapes on an ESP32-S3, filmed on the real board. 56 seconds, with sound.">
+<meta property="og:title" content="cinemaESP32: real-time 3D on an ESP32-S3">
+<meta property="og:description" content="Filmed on the real board. Every frame is computed on the microcontroller.">
+<meta property="og:type" content="video.other">
+<meta property="og:url" content="https://kyoro.github.io/cinemaESP32/demo/">
+<meta property="og:image" content="https://kyoro.github.io/cinemaESP32/demo/poster.jpg">
+<meta property="og:video" content="https://kyoro.github.io/cinemaESP32/demo/cinemaESP32.mp4">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 16px; box-sizing: border-box; background: #14161a; color: #e6e4df; font: 15px/1.5 system-ui, sans-serif; }
+  video { display: block; width: min(100%, 1280px, calc((100vh - 120px) * 16 / 9)); aspect-ratio: 16/9; border-radius: 8px; background: #000; }
+  nav { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  a { color: inherit; border: 1px solid #2e333c; background: #262a32; border-radius: 6px; padding: 8px 14px; text-decoration: none; }
+  a:hover { border-color: #99a0ab; }
+  a.main { background: #c8481f; border-color: #c8481f; color: #fff; }
+  :focus-visible { outline: 2px solid #8ab6ff; outline-offset: 2px; }
+</style>
+<video src="cinemaESP32.mp4" poster="poster.jpg" controls playsinline preload="metadata" aria-label="cinemaESP32 demo, filmed on the real board"></video>
+<nav><a class="main" href="../">Open the editor</a><a href="https://github.com/kyoro/cinemaESP32">Source on GitHub</a></nav>

@@ -1,8 +1,12 @@
 # cinemaESP32
 
-**ESP32-S3でリアルタイムに描く3D風景。** 地形、映り込む水面、森、建物、空、光、天候を、320×240・毎秒16〜24コマで描きます。動画再生ではなく、すべてのコマをマイコンが計算します。
+**ESP32-S3でリアルタイムに描く3D風景。** 地形、映り込む水面、森、建物、空、光、天候を、320×240・毎秒14〜23コマで描きます。動画再生ではなく、すべてのコマをマイコンが計算します。
 
 [English](README.md) · **[ブラウザでエディタを開く](https://kyoro.github.io/cinemaESP32/)** · [AIエージェント向け指示書](docs/ja/agents.md)
+
+[![実機で動くデモ](docs/images/demo.webp)](https://kyoro.github.io/cinemaESP32/demo/)
+
+**[▶ 音声付きのデモ動画を見る](https://kyoro.github.io/cinemaESP32/demo/)**(56秒、英語、実機を撮影)
 
 ![四季のデモ。実機と同じプログラムの出力](docs/images/four_seasons.jpg)
 

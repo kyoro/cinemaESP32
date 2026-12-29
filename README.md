@@ -1,8 +1,12 @@
 # cinemaESP32
 
-**Real-time 3D landscapes on an ESP32-S3.** Terrain, water with reflections, forests, buildings, sky, light and weather at 320 × 240 and 16 to 24 frames per second. Not a video: every frame is computed on the microcontroller.
+**Real-time 3D landscapes on an ESP32-S3.** Terrain, water with reflections, forests, buildings, sky, light and weather at 320 × 240 and 14 to 23 frames per second. Not a video: every frame is computed on the microcontroller.
 
 [日本語](README.ja.md) · **[Open the editor in your browser](https://kyoro.github.io/cinemaESP32/)** · [For AI agents](AGENTS.md)
+
+[![The demo running on the real board](docs/images/demo.webp)](https://kyoro.github.io/cinemaESP32/demo/)
+
+**[▶ Watch the full demo with sound](https://kyoro.github.io/cinemaESP32/demo/)** (56 seconds, filmed on the real board)
 
 ![Four seasons, rendered by the same code that runs on the board](docs/images/four_seasons.jpg)
 
